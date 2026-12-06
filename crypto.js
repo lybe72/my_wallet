@@ -453,3 +453,38 @@ function saveProfile(name, doc) {
   updateStates();
   alert("Профіль збережено локально.");
 }
+
+/* ==== v10: OVERRIDE ГРАФІКІВ — TradingView онлайн ==== */
+function openChart(i) {
+  const c = MARKET[i];
+  if (!c) return;
+  tvSymbol = "BINANCE:" + (c.symbol || "").toUpperCase() + "USDT";
+  const el = $("chart-title");
+  if (el) el.textContent = (c.symbol || "").toUpperCase() + "/USDT · " + c.name;
+  const info = $("chart-info");
+  if (info) {
+    const ch = c.price_change_percentage_24h ?? 0;
+    info.textContent = usd(c.current_price) + " · 24г: " + (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%";
+  }
+  const m = $("chart-modal");
+  if (m) { m.classList.remove("hidden"); loadTV(); }
+}
+function loadTV() {
+  const box = $("tv-chart");
+  if (!box) return;
+  box.innerHTML = '<p class="dim small center">Завантаження графіка…</p>';
+  const f = document.createElement("iframe");
+  f.style.width = "100%"; f.style.height = "300px"; f.style.border = "0"; f.style.borderRadius = "12px";
+  f.src = "https://www.tradingview.com/widgetembed/?symbol=" + encodeURIComponent(tvSymbol) +
+          "&interval=" + tvInterval + "&theme=dark&style=1&hide_side_toolbar=1";
+  f.onload = () => { box.innerHTML = ""; box.appendChild(f); };
+  box.appendChild(f);
+}
+let tvInterval = "60", tvSymbol = "";
+document.addEventListener("click", e => {
+  const b = e.target.closest(".tvp");
+  if (!b) return;
+  tvInterval = b.dataset.iv;
+  document.querySelectorAll(".tvp").forEach(x => x.classList.toggle("active", x === b));
+  loadTV();
+});
