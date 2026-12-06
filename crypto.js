@@ -453,7 +453,6 @@ function saveProfile(name, doc) {
   updateStates();
   alert("Профіль збережено локально.");
 }
-/* ==== v10: OVERRIDE ГРАФІКІВ — TradingView онлайн ==== */
 function openChart(i) {
   const c = MARKET[i];
   if (!c) return;
