@@ -18,9 +18,10 @@ const TOKENS = {
   ],
   manta: []
 };
-const MARKET_IDS = "bitcoin,ethereum,binancecoin,tether,usd-coin,manta-network,solana,ripple,wormhole,sui";
+const HOME_IDS = "ethereum,binancecoin,tether,usd-coin";
 
 let wallet = null, net = "ethereum", prices = {}, changes = {}, lastActivity = Date.now();
+let MARKET = [];
 
 const $ = id => document.getElementById(id);
 function show(id) {
@@ -42,13 +43,10 @@ const priceOf = cg => (prices[cg] && prices[cg].usd) || 0;
 
 async function loadPrices() {
   try {
-    const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + MARKET_IDS + "&vs_currencies=usd&include_24hr_change=true");
+    const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + HOME_IDS + "&vs_currencies=usd&include_24hr_change=true");
     const j = await r.json();
     prices = {}; changes = {};
-    for (const k of Object.keys(j)) {
-      prices[k] = { usd: j[k].usd };
-      changes[k] = j[k].usd_24h_change ?? 0;
-    }
+    for (const k of Object.keys(j)) { prices[k] = { usd: j[k].usd }; changes[k] = j[k].usd_24h_change ?? 0; }
   } catch { prices = {}; changes = {}; }
 }
 
@@ -57,7 +55,7 @@ function navTo(where) {
   if (!wallet) return;
   if (where === "home") { show("home-screen"); renderHome(); }
   else if (where === "market") { show("market-screen"); renderMarket(); }
-  else if (where === "settings") { show("settings-screen"); }
+  else if (where === "settings") { show("settings-screen"); updateStates(); }
   document.querySelectorAll(".bottom-nav").forEach(nav => {
     nav.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.nav === where));
   });
@@ -69,8 +67,7 @@ document.addEventListener("click", e => {
 
 /* --- ГОЛОВНА --- */
 async function collectAssets() {
-  const rows = [];
-  let total = 0;
+  const rows = []; let total = 0;
   for (const k of Object.keys(NETWORKS)) {
     const N = NETWORKS[k];
     try {
@@ -104,8 +101,6 @@ async function renderHome() {
     b.onclick = () => { net = k; renderHome(); };
     tabs.appendChild(b);
   });
-  const s = getSet();
-  if (s.pin) $("pin-state").textContent = "увімкнено ✓";
 
   $("total-usd").textContent = "…";
   $("assets-note").textContent = "Рахуємо всі мережі…";
@@ -128,26 +123,73 @@ async function renderHome() {
   });
 }
 
-/* --- РИНОК --- */
+/* --- РИНОК: ТОП-100 + ГРАФІКИ --- */
 async function renderMarket() {
   const box = $("market-list");
-  box.innerHTML = '<p class="dim small">Завантаження…</p>';
+  box.innerHTML = '<p class="dim small">Завантаження топ-100…</p>';
   try {
-    const r = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=" + MARKET_IDS + "&order=market_cap_desc");
-    const data = await r.json();
+    const r = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&sparkline=true");
+    MARKET = await r.json();
     box.innerHTML = "";
-    data.forEach(c => {
+    MARKET.forEach((c, i) => {
       const ch = c.price_change_percentage_24h ?? 0;
       const row = document.createElement("div");
-      row.className = "asset-row";
+      row.className = "asset-row market-row";
+      row.dataset.idx = i;
       row.innerHTML =
+        '<span class="rank">' + (i + 1) + '</span>' +
         '<div class="coin-ic grey">' + (c.symbol || "?").slice(0, 3).toUpperCase() + '</div>' +
-        '<div class="asset-mid"><b>' + (c.symbol || "").toUpperCase() + '</b><br><span class="dim tiny">' + c.name + '</span></div>' +
+        '<div class="asset-mid"><b>' + (c.symbol || "").toUpperCase() + '</b> <span class="dim tiny">#' + (c.market_cap_rank ?? "-") + '</span><br><span class="dim tiny">' + c.name + '</span></div>' +
         '<div class="asset-right"><b>' + usd(c.current_price) + '</b><br><span class="tiny ' + (ch >= 0 ? "up" : "down") + '">' +
         (ch >= 0 ? "+" : "") + ch.toFixed(2) + '%</span></div>';
+      row.onclick = () => openChart(i);
       box.appendChild(row);
     });
-  } catch { box.innerHTML = '<p class="dim small">Помилка завантаження. Спробуй 🔄 на головній.</p>'; }
+  } catch { box.innerHTML = '<p class="dim small">Помилка завантаження. Тягни вниз або натисни 🔄 на головній.</p>'; }
+}
+
+function openChart(i) {
+  const c = MARKET[i];
+  if (!c) return;
+  $("chart-title").textContent = (c.symbol || "").toUpperCase() + " · " + c.name;
+  const ch7 = ((c.current_price - (c.sparkline_in_7d?.price?.[0] || c.current_price)) / (c.sparkline_in_7d?.price?.[0] || 1)) * 100;
+  $("chart-info").textContent = usd(c.current_price) + " · 24г: " + ((c.price_change_percentage_24h ?? 0) >= 0 ? "+" : "") + (c.price_change_percentage_24h ?? 0).toFixed(2) + "% · 7д: " + (ch7 >= 0 ? "+" : "") + ch7.toFixed(2) + "%";
+  $("chart-modal").classList.remove("hidden");
+  drawSpark(c);
+}
+$("btn-chart-close").onclick = () => $("chart-modal").classList.add("hidden");
+
+function drawSpark(c) {
+  const cv = $("chart-canvas");
+  const ctx = cv.getContext("2d");
+  const data = (c.sparkline_in_7d && c.sparkline_in_7d.price) ? c.sparkline_in_7d.price : [c.current_price];
+  const W = cv.width, H = cv.height;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = (max - min) || 1;
+  const up = data[data.length - 1] >= data[0];
+  ctx.clearRect(0, 0, W, H);
+  // сітка
+  ctx.strokeStyle = "rgba(255,255,255,.06)";
+  ctx.beginPath();
+  for (let gy = 1; gy < 4; gy++) { ctx.moveTo(0, H * gy / 4); ctx.lineTo(W, H * gy / 4); }
+  ctx.stroke();
+  // лінія
+  const col = up ? "#0ecb81" : "#f6465d";
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  data.forEach((p, idx) => {
+    const x = idx / (data.length - 1) * (W - 8) + 4;
+    const y = H - 10 - ((p - min) / range) * (H - 20);
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  // заливка
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, up ? "rgba(14,203,129,.18)" : "rgba(246,70,93,.18)");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.lineTo(W - 4, H); ctx.lineTo(4, H); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
 }
 
 /* --- СТВОРЕННЯ / ІМПОРТ --- */
@@ -190,11 +232,18 @@ $("btn-import").onclick = async () => {
   } catch (e) { alert("Невірна seed-фраза: " + e.message); }
 };
 
-/* --- РОЗБЛОКУВАННЯ (пароль або PIN) --- */
+/* --- РОЗБЛОКУВАННЯ --- */
 function hash(str) {
   let h = 0;
   for (let i = 0; i < str.length; i++) { h = (h << 5) - h + str.charCodeAt(i); h |= 0; }
   return String(h);
+}
+async function doUnlock(pass) {
+  wallet = await ethers.Wallet.fromEncryptedJson(localStorage.getItem(KEY), pass);
+  $("unlock-pass").value = ""; $("lock-error").textContent = "";
+  lastActivity = Date.now();
+  await loadPrices();
+  navTo("home");
 }
 $("btn-unlock").onclick = async () => {
   const val = $("unlock-pass").value;
@@ -204,14 +253,62 @@ $("btn-unlock").onclick = async () => {
     if (s.pin.hash !== hash(s.pin.salt + val)) { $("lock-error").textContent = "Невірний PIN"; return; }
     pass = atob(s.pin.enc);
   }
-  try {
-    wallet = await ethers.Wallet.fromEncryptedJson(localStorage.getItem(KEY), pass);
-    $("unlock-pass").value = ""; $("lock-error").textContent = "";
-    lastActivity = Date.now();
-    await loadPrices();
-    navTo("home");
-  } catch { $("lock-error").textContent = "Невірний пароль"; }
+  try { await doUnlock(pass); }
+  catch { $("lock-error").textContent = "Невірний пароль"; }
 };
+$("btn-bio").onclick = bioUnlock;
+
+/* --- ВІДБИТОК (WebAuthn) --- */
+function buf2b64(buf) { const u = new Uint8Array(buf); let s = ""; u.forEach(b => s += String.fromCharCode(b)); return btoa(s); }
+function b642buf(s) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+
+$("btn-bio-setup").onclick = async () => {
+  const pass = prompt("Для прив'язки відбитка введи ПАРОЛЬ гаманця:");
+  if (!pass) return;
+  try { await ethers.Wallet.fromEncryptedJson(localStorage.getItem(KEY), pass); }
+  catch { alert("Невірний пароль"); return; }
+  try {
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: "my_wallet", id: location.hostname },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "wallet-user" },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+        timeout: 60000
+      }
+    });
+    const s = getSet();
+    s.bio = { id: buf2b64(cred.rawId), enc: btoa(unescape(encodeURIComponent(pass))) };
+    saveSet(s);
+    updateStates();
+    alert("Відбиток прив'язано! Тепер можна входити кнопкою 🔓.");
+  } catch (e) { alert("Не вдалося: " + e.message + "\n(потрібен екран блокування + відбиток на телефоні)"); }
+};
+
+async function bioUnlock() {
+  const s = getSet();
+  if (!s.bio) { alert("Спершу прив'яжи відбиток у Налаштуваннях → Безпека."); return; }
+  try {
+    await navigator.credentials.get({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        allowCredentials: [{ id: b642buf(s.bio.id), type: "public-key" }],
+        userVerification: "required",
+        timeout: 60000
+      }
+    });
+    const pass = decodeURIComponent(escape(atob(s.bio.enc)));
+    $("unlock-pass").value = "";
+    await doUnlock(pass);
+  } catch (e) { $("lock-error").textContent = "Відбиток не підтверджено"; }
+}
+
+function updateStates() {
+  const s = getSet();
+  if ($("pin-state")) $("pin-state").textContent = s.pin ? "увімкнено ✓" : "вимкнено";
+  if ($("bio-state")) $("bio-state").textContent = s.bio ? "увімкнено ✓" : "вимкнено";
+}
 
 /* --- ШВИДКІ ДІЇ --- */
 $("btn-deposit").onclick = openReceive;
@@ -276,7 +373,7 @@ $("btn-confirm").onclick = async () => {
   } catch (e) { st.textContent = "❌ " + (e.shortMessage || e.message); }
 };
 
-/* --- НАЛАШТУВАННЯ / БЕЗПЕКА --- */
+/* --- НАЛАШТУВАННЯ --- */
 $("auto-lock").onchange = e => {
   const s = getSet(); s.autolock = Number(e.target.value); saveSet(s);
   alert("Збережено");
@@ -293,15 +390,14 @@ $("btn-pin-save").onclick = async () => {
   $("pin-modal").classList.add("hidden");
   const pass = prompt("Для прив'язки PIN введи ПАРОЛЬ гаманця ще раз:");
   if (!pass) return;
-  try {
-    await ethers.Wallet.fromEncryptedJson(localStorage.getItem(KEY), pass);
-  } catch { alert("Невірний пароль — PIN не збережено"); return; }
+  try { await ethers.Wallet.fromEncryptedJson(localStorage.getItem(KEY), pass); }
+  catch { alert("Невірний пароль — PIN не збережено"); return; }
   const salt = String(Date.now());
   const s = getSet();
   s.pin = { hash: hash(salt + v), salt, enc: btoa(unescape(encodeURIComponent(pass))) };
   saveSet(s);
-  $("pin-state").textContent = "увімкнено ✓";
-  alert("PIN збережено. Тепер можна входити PIN-ом (або паролем).");
+  updateStates();
+  alert("PIN збережено.");
 };
 $("btn-show-seed").onclick = async () => {
   const pass = prompt("Введи пароль гаманця:");
@@ -341,4 +437,5 @@ setInterval(() => {
 }, 5000);
 ["click","touchstart","keydown"].forEach(ev => document.addEventListener(ev, () => lastActivity = Date.now()));
 
+updateStates();
 if (localStorage.getItem(KEY)) show("lock-screen"); else show("setup-screen");

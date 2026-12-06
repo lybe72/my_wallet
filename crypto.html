@@ -6,7 +6,7 @@
   <title>my_wallet — Crypto</title>
   <meta name="theme-color" content="#0b0e11" />
   <link rel="manifest" href="crypto-manifest.json" />
-  <link rel="stylesheet" href="crypto.css?v=7" />
+  <link rel="stylesheet" href="crypto.css?v=8" />
 </head>
 <body>
   <main class="app">
@@ -38,6 +38,7 @@
       </div>
       <input type="password" id="unlock-pass" placeholder="Пароль або PIN" autocomplete="off" />
       <button id="btn-unlock" class="btn accent big">Розблокувати</button>
+      <button id="btn-bio" class="btn ghost big">🔓 За відбитком</button>
       <p id="lock-error" class="error center"></p>
     </section>
 
@@ -108,6 +109,7 @@
         <div class="row"><div><b>PIN-код на вхід</b><br><span class="dim small" id="pin-state">вимкнено</span></div><button id="btn-pin" class="btn ghost mini">Змінити</button></div>
         <div class="row"><div><b>Автоблокування</b><br><span class="dim small">бездіяльність</span></div>
           <select id="auto-lock"><option value="0">Ніколи</option><option value="1">1 хв</option><option value="5" selected>5 хв</option><option value="15">15 хв</option></select></div>
+        <div class="row"><div><b>Відбиток / Face ID</b><br><span class="dim small" id="bio-state">вимкнено</span></div><button id="btn-bio-setup" class="btn ghost mini">Налаштувати</button></div>
         <div class="row"><div><b>Показати seed-фразу</b><br><span class="dim small">лише з паролем</span></div><button id="btn-show-seed" class="btn ghost mini">Показати</button></div>
       </div>
 
@@ -157,6 +159,18 @@
       <button class="btn ghost big" data-nav="home">← Назад</button>
     </section>
 
+    <!-- CHART MODAL -->
+    <div id="chart-modal" class="modal hidden">
+      <div class="sheet">
+        <div class="row-head">
+          <h3 id="chart-title">—</h3>
+          <button id="btn-chart-close" class="icon-btn">✕</button>
+        </div>
+        <canvas id="chart-canvas" width="440" height="200"></canvas>
+        <p id="chart-info" class="center dim small" style="margin-top:8px"></p>
+      </div>
+    </div>
+
     <!-- PIN MODAL -->
     <div id="pin-modal" class="modal hidden">
       <div class="sheet">
@@ -170,7 +184,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="crypto.js?v=7"></script>
+  <script src="crypto.js?v=8"></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
   </script>
