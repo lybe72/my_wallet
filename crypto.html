@@ -6,7 +6,7 @@
   <title>my_wallet — Crypto</title>
   <meta name="theme-color" content="#0b0e11" />
   <link rel="manifest" href="crypto-manifest.json" />
-  <link rel="stylesheet" href="crypto.css?v=8" />
+  <link rel="stylesheet" href="crypto.css?v=9" />
 </head>
 <body>
   <main class="app">
@@ -119,6 +119,12 @@
         <div class="row"><div><b>Імпорт keystore</b><br><span class="dim small">відновлення з файлу</span></div><button id="btn-import-ks" class="btn ghost mini">Імпорт</button></div>
       </div>
 
+      <p class="section-label">АКАУНТ</p>
+      <div class="card">
+        <div class="row"><div><b>Профіль</b><br><span class="dim small" id="acct-state">не заповнено</span></div><button id="btn-account" class="btn ghost mini">Заповнити</button></div>
+        <div class="row"><div><b>Верифікація документів</b><br><span class="dim small" id="kyc-state">локально · не офіційна</span></div><button id="btn-kyc" class="btn ghost mini">Деталі</button></div>
+      </div>
+
       <p class="section-label">ПРО ГАМАНЕЦЬ</p>
       <div class="card">
         <div class="row"><span class="dim">Версія</span><b>my_wallet v2.0</b></div>
@@ -166,8 +172,15 @@
           <h3 id="chart-title">—</h3>
           <button id="btn-chart-close" class="icon-btn">✕</button>
         </div>
-        <canvas id="chart-canvas" width="440" height="200"></canvas>
-        <p id="chart-info" class="center dim small" style="margin-top:8px"></p>
+        <div class="tv-periods">
+          <button class="btn ghost mini tvp" data-iv="30">30хв</button>
+          <button class="btn ghost mini tvp active" data-iv="60">1год</button>
+          <button class="btn ghost mini tvp" data-iv="240">4год</button>
+          <button class="btn ghost mini tvp" data-iv="D">День</button>
+          <button class="btn ghost mini tvp" data-iv="W">Тиждень</button>
+        </div>
+        <div id="tv-chart"></div>
+        <p id="chart-info" class="center dim small" style="margin-top:8px">Графік: TradingView · онлайн</p>
       </div>
     </div>
 
@@ -184,7 +197,7 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="crypto.js?v=8"></script>
+  <script src="crypto.js?v=9"></script>
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
   </script>

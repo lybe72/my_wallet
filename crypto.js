@@ -148,49 +148,34 @@ async function renderMarket() {
   } catch { box.innerHTML = '<p class="dim small">Помилка завантаження. Тягни вниз або натисни 🔄 на головній.</p>'; }
 }
 
+let tvInterval = "60", tvSymbol = "";
+
 function openChart(i) {
   const c = MARKET[i];
   if (!c) return;
-  $("chart-title").textContent = (c.symbol || "").toUpperCase() + " · " + c.name;
-  const ch7 = ((c.current_price - (c.sparkline_in_7d?.price?.[0] || c.current_price)) / (c.sparkline_in_7d?.price?.[0] || 1)) * 100;
-  $("chart-info").textContent = usd(c.current_price) + " · 24г: " + ((c.price_change_percentage_24h ?? 0) >= 0 ? "+" : "") + (c.price_change_percentage_24h ?? 0).toFixed(2) + "% · 7д: " + (ch7 >= 0 ? "+" : "") + ch7.toFixed(2) + "%";
+  tvSymbol = "BINANCE:" + (c.symbol || "").toUpperCase() + "USDT";
+  $("chart-title").textContent = (c.symbol || "").toUpperCase() + "/USDT · " + c.name;
+  const ch = c.price_change_percentage_24h ?? 0;
+  $("chart-info").textContent = usd(c.current_price) + " · 24г: " + (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%";
   $("chart-modal").classList.remove("hidden");
-  drawSpark(c);
+  loadTV();
 }
-$("btn-chart-close").onclick = () => $("chart-modal").classList.add("hidden");
-
-function drawSpark(c) {
-  const cv = $("chart-canvas");
-  const ctx = cv.getContext("2d");
-  const data = (c.sparkline_in_7d && c.sparkline_in_7d.price) ? c.sparkline_in_7d.price : [c.current_price];
-  const W = cv.width, H = cv.height;
-  const min = Math.min(...data), max = Math.max(...data);
-  const range = (max - min) || 1;
-  const up = data[data.length - 1] >= data[0];
-  ctx.clearRect(0, 0, W, H);
-  // сітка
-  ctx.strokeStyle = "rgba(255,255,255,.06)";
-  ctx.beginPath();
-  for (let gy = 1; gy < 4; gy++) { ctx.moveTo(0, H * gy / 4); ctx.lineTo(W, H * gy / 4); }
-  ctx.stroke();
-  // лінія
-  const col = up ? "#0ecb81" : "#f6465d";
-  ctx.strokeStyle = col;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  data.forEach((p, idx) => {
-    const x = idx / (data.length - 1) * (W - 8) + 4;
-    const y = H - 10 - ((p - min) / range) * (H - 20);
-    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-  // заливка
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, up ? "rgba(14,203,129,.18)" : "rgba(246,70,93,.18)");
-  grad.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.lineTo(W - 4, H); ctx.lineTo(4, H); ctx.closePath();
-  ctx.fillStyle = grad; ctx.fill();
+function loadTV() {
+  const box = $("tv-chart");
+  box.innerHTML = '<p class="dim small center">Завантаження графіка…</p>';
+  const f = document.createElement("iframe");
+  f.style.width = "100%"; f.style.height = "300px"; f.style.border = "0"; f.style.borderRadius = "12px";
+  f.src = "https://www.tradingview.com/widgetembed/?symbol=" + encodeURIComponent(tvSymbol) +
+          "&interval=" + tvInterval + "&theme=dark&style=1&hide_side_toolbar=1";
+  f.onload = () => { box.innerHTML = ""; box.appendChild(f); };
 }
+document.addEventListener("click", e => {
+  const b = e.target.closest(".tvp");
+  if (!b) return;
+  tvInterval = b.dataset.iv;
+  document.querySelectorAll(".tvp").forEach(x => x.classList.toggle("active", x === b));
+  loadTV();
+});
 
 /* --- СТВОРЕННЯ / ІМПОРТ --- */
 async function askPasswordTwice() {
@@ -439,3 +424,32 @@ setInterval(() => {
 
 updateStates();
 if (localStorage.getItem(KEY)) show("lock-screen"); else show("setup-screen");
+
+/* --- АКАУНТ (локальний, не офіційна верифікація) --- */
+$("btn-kyc").onclick = () => alert(
+  "Справжня верифікація за документами (KYC) — це ліцензована діяльність: " +
+  "потрібен провайдер (SumSub, Onfido тощо) і юридична особа. " +
+  "Тут профіль зберігається ЛОКАЛЬНО у твоєму браузері і не є офіційною верифікацією."
+);
+$("btn-account").onclick = () => {
+  const name = prompt("Ім'я або нік для профілю:");
+  if (name === null) return;
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if (!f) { saveProfile(name, null); return; }
+    if (f.size > 2 * 1024 * 1024) { alert("Фото більше 2 МБ — збережу без нього"); saveProfile(name, null); return; }
+    const r = new FileReader();
+    r.onload = () => saveProfile(name, r.result);
+    r.readAsDataURL(f);
+  };
+  inp.click();
+};
+function saveProfile(name, doc) {
+  const s = getSet();
+  s.account = { name, doc, ts: Date.now() };
+  saveSet(s);
+  updateStates();
+  alert("Профіль збережено локально.");
+}

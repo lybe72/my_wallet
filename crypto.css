@@ -89,3 +89,10 @@ input:focus, select:focus { outline: none; border-color: var(--accent); }
 #chart-modal .sheet { max-height: 80vh; overflow-y: auto; }
 .market-row { cursor: pointer; }
 .rank { color: var(--dim); font-size: .7rem; width: 26px; flex-shrink: 0; }
+
+.tv-periods { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.tv-periods .btn { margin-bottom: 0; padding: 8px 10px; font-size: .8rem; }
+.tvp.active { background: var(--accent); color: #111; border-color: var(--accent); }
+#tv-chart { min-height: 300px; }
+#tv-chart iframe { width: 100%; height: 300px; border: 0; border-radius: 12px; background: #131722; }
+#chart-modal .sheet { max-height: 85vh; overflow-y: auto; }
