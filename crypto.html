@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my_wallet — Crypto</title>
+  <link rel="stylesheet" href="crypto.css" />
+</head>
+<body>
+  <main class="app">
+    <h1>🔐 Crypto Wallet</h1>
+
+    <!-- Екран 1: створення / імпорт -->
+    <section id="setup-screen">
+      <button id="btn-create" class="primary">Створити новий гаманець</button>
+      <button id="btn-import" class="secondary">Імпортувати seed-фразу</button>
+    </section>
+
+    <!-- Екран 2: показ seed-фрази (один раз) -->
+    <section id="seed-screen" class="hidden">
+      <h2>Твоя seed-фраза</h2>
+      <p class="warn">⚠️ Запиши ці 12 слів НА ПАПЕРІ і сховай.
+        Хто їх побачить — той краде твої гроші.
+        Відновити їх неможливо!</p>
+      <div id="seed-words" class="seed-grid"></div>
+      <button id="btn-seed-ok" class="primary">Я записав — продовжити</button>
+    </section>
+
+    <!-- Екран 3: розблокування паролем -->
+    <section id="lock-screen" class="hidden">
+      <h2>Введи пароль</h2>
+      <input type="password" id="unlock-pass" placeholder="Пароль" />
+      <button id="btn-unlock" class="primary">Розблокувати</button>
+      <p id="lock-error" class="error"></p>
+    </section>
+
+    <!-- Екран 4: головний -->
+    <section id="main-screen" class="hidden">
+      <div class="addr-card">
+        <p class="label">Адреса</p>
+        <p id="addr" class="mono small"></p>
+        <button id="btn-copy" class="mini">📋 Копіювати</button>
+      </div>
+
+      <div class="net-tabs" id="net-tabs"></div>
+
+      <div class="balance-card">
+        <p class="label">Баланс</p>
+        <p id="balance" class="balance">—</p>
+        <p id="usd" class="usd"></p>
+      </div>
+
+      <button id="btn-send" class="primary">Відправити</button>
+      <button id="btn-receive" class="secondary">Отримати (QR)</button>
+      <button id="btn-lock" class="danger">🔒 Заблокувати</button>
+    </section>
+
+    <!-- Екран 5: отримати -->
+    <section id="receive-screen" class="hidden">
+      <h2>Твоя адреса</h2>
+      <div id="qr"></div>
+      <p id="recv-addr" class="mono small"></p>
+      <button id="btn-recv-back" class="secondary">Назад</button>
+    </section>
+
+    <!-- Екран 6: відправити -->
+    <section id="send-screen" class="hidden">
+      <h2>Відправити</h2>
+      <input type="text" id="to-addr" placeholder="Адреса отримувача" />
+      <input type="text" id="amt" placeholder="Сума" inputmode="decimal" />
+      <p id="gas-info" class="small"></p>
+      <button id="btn-confirm" class="primary">Підтвердити переказ</button>
+      <p id="send-status" class="small"></p>
+      <button id="btn-send-back" class="secondary">Назад</button>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <script src="crypto.js"></script>
+</body>
+</html>
