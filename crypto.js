@@ -174,7 +174,7 @@ $("nav-settings2").onclick = () => show("settings-screen");
 $("btn-set-back").onclick = () => show("main-screen");
 $("nav-home").onclick = () => show("main-screen");
 $("nav-home2").onclick = () => show("main-screen");
-if ($("btn-lock")) $("btn-lock").onclick = () => { wallet = null; show("lock-screen"); };
+$("btn-lock").onclick = () => { wallet = null; show("lock-screen"); };
 $("btn-lock2").onclick = () => { wallet = null; show("lock-screen"); };
 $("auto-lock").onchange = e => {
   const s = getSet(); s.autolock = Number(e.target.value); saveSet(s);
@@ -299,5 +299,3 @@ setInterval(() => {
 ["click","touchstart","keydown"].forEach(ev => document.addEventListener(ev, () => lastActivity = Date.now()));
 
 if (localStorage.getItem(KEY)) show("lock-screen"); else show("setup-screen");
-
-$("btn-refresh").onclick = () => { refreshBalance(); renderAssets(); };
