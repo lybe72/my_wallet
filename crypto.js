@@ -478,7 +478,6 @@ function loadTV() {
   f.onload = () => { box.innerHTML = ""; box.appendChild(f); };
   box.appendChild(f);
 }
-let tvInterval = "60", tvSymbol = "";
 document.addEventListener("click", e => {
   const b = e.target.closest(".tvp");
   if (!b) return;
