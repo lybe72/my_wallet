@@ -119,10 +119,7 @@ $("btn-receive").onclick = () => {
   $("recv-addr").textContent = wallet.address;
   const q = $("qr");
   q.innerHTML = "";
-  const s = document.createElement("script");
-  s.src = "https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js";
-  s.onload = () => new QRCode(q, { text: wallet.address, width: 220, height: 220 });
-  document.head.appendChild(s);
+  new QRCode(q, { text: wallet.address, width: 220, height: 220 });
   show("receive-screen");
 };
 $("btn-recv-back").onclick = () => show("main-screen");
