@@ -10,13 +10,11 @@
   <main class="app">
     <h1>🔐 Crypto Wallet</h1>
 
-    <!-- Екран 1: створення / імпорт -->
     <section id="setup-screen">
       <button id="btn-create" class="primary">Створити новий гаманець</button>
       <button id="btn-import" class="secondary">Імпортувати seed-фразу</button>
     </section>
 
-    <!-- Екран 2: показ seed-фрази (один раз) -->
     <section id="seed-screen" class="hidden">
       <h2>Твоя seed-фраза</h2>
       <p class="warn">⚠️ Запиши ці 12 слів НА ПАПЕРІ і сховай.
@@ -26,7 +24,6 @@
       <button id="btn-seed-ok" class="primary">Я записав — продовжити</button>
     </section>
 
-    <!-- Екран 3: розблокування паролем -->
     <section id="lock-screen" class="hidden">
       <h2>Введи пароль</h2>
       <input type="password" id="unlock-pass" placeholder="Пароль" />
@@ -34,7 +31,6 @@
       <p id="lock-error" class="error"></p>
     </section>
 
-    <!-- Екран 4: головний -->
     <section id="main-screen" class="hidden">
       <div class="addr-card">
         <p class="label">Адреса</p>
@@ -57,7 +53,6 @@
       <button id="btn-lock" class="danger">🔒 Заблокувати</button>
     </section>
 
-    <!-- Екран 5: отримати -->
     <section id="receive-screen" class="hidden">
       <h2>Твоя адреса</h2>
       <div id="qr"></div>
@@ -65,7 +60,6 @@
       <button id="btn-recv-back" class="secondary">Назад</button>
     </section>
 
-    <!-- Екран 6: відправити -->
     <section id="send-screen" class="hidden">
       <h2>Відправити</h2>
       <select id="asset-sel"></select>
