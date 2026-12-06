@@ -1,0 +1,96 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #121212;
+  color: #eee;
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+
+.app { max-width: 480px; margin: 0 auto; padding: 20px 16px; }
+h1 { text-align: center; margin-bottom: 16px; font-size: 1.4rem; }
+h2 { margin-bottom: 12px; }
+
+button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.primary { background: #6d4aff; color: #fff; }
+.secondary { background: #2a2a2a; color: #eee; }
+.danger { background: #3a1d1d; color: #f87171; }
+.mini { width: auto; display: inline-block; padding: 8px 14px; font-size: 0.85rem; background: #2a2a2a; color: #eee; }
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: #1e1e1e;
+  color: #eee;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+
+.warn {
+  background: #3a2d10;
+  border-left: 4px solid #f0b429;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  margin-bottom: 14px;
+}
+.error { color: #f87171; font-size: 0.9rem; }
+
+.seed-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.seed-grid .word {
+  background: #1e1e1e;
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-family: monospace;
+}
+
+.addr-card, .balance-card {
+  background: #6d4aff;
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.label { font-size: 0.85rem; opacity: 0.85; margin-bottom: 4px; }
+.mono { font-family: monospace; word-break: break-all; }
+.small { font-size: 0.85rem; }
+.balance { font-size: 1.9rem; font-weight: 700; }
+.usd { font-size: 0.95rem; opacity: 0.85; }
+
+.net-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.tab {
+  flex: 1;
+  background: #1e1e1e;
+  color: #999;
+  padding: 10px 4px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  margin-bottom: 0;
+}
+.tab.active { background: #6d4aff; color: #fff; }
+
+#qr { display: flex; justify-content: center; margin-bottom: 12px; }
+#qr img { border-radius: 10px; }
+
+#send-status { word-break: break-all; margin-bottom: 10px; }
