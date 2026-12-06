@@ -94,3 +94,21 @@ input {
 #qr img { border-radius: 10px; }
 
 #send-status { word-break: break-all; margin-bottom: 10px; }
+
+.token-row {
+  background: #1e1e1e;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  font-size: 0.95rem;
+}
+#asset-sel {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: #1e1e1e;
+  color: #eee;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}

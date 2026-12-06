@@ -4,6 +4,18 @@ const NETWORKS = {
   bsc: { name: "BNB Chain", symbol: "BNB", rpc: "https://bsc-rpc.publicnode.com", cg: "binancecoin" },
   manta: { name: "Manta Pacific", symbol: "ETH", rpc: "https://pacific-rpc.manta.network/http", cg: "ethereum" }
 };
+// Адреси контрактів — стандартні, відомі. Перед великими сумами перепроверь на etherscan.io / bscscan.com
+const TOKENS = {
+  ethereum: [
+    { sym: "USDT", addr: "0xdAC17F958D2ee523a2206206994597C13D831ec7", dec: 6, cg: "tether" },
+    { sym: "USDC", addr: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", dec: 6, cg: "usd-coin" }
+  ],
+  bsc: [
+    { sym: "USDT", addr: "0x55d398326f99059fF775485246999027B3197955", dec: 18, cg: "tether" },
+    { sym: "USDC", addr: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", dec: 18, cg: "usd-coin" }
+  ],
+  manta: []
+};
 let wallet = null;
 let net = "ethereum";
 let prices = {};
@@ -17,7 +29,7 @@ function show(id) {
 
 async function loadPrices() {
   try {
-    const ids = ["ethereum","binancecoin","manta-network"].join(",");
+    const ids = ["ethereum","binancecoin","tether","usd-coin"].join(",");
     const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=usd");
     prices = await r.json();
   } catch (e) { prices = {}; }
@@ -26,8 +38,17 @@ async function loadPrices() {
 function provider(n) {
   return new ethers.JsonRpcProvider(NETWORKS[n].rpc);
 }
+function tokContract(n, t) {
+  return new ethers.Contract(t.addr,
+    ["function transfer(address to, uint256 amount) returns (bool)",
+     "function balanceOf(address owner) view returns (uint256)"],
+    provider(n));
+}
 
 function fmt(n) { return Number(n).toLocaleString("uk-UA", { maximumFractionDigits: 6 }); }
+function usdFor(amount, cgId) {
+  return prices[cgId] ? "≈ $" + fmt(amount * prices[cgId].usd) : "";
+}
 
 function renderMain() {
   $("addr").textContent = wallet.address;
@@ -43,6 +64,7 @@ function renderMain() {
   $("balance").textContent = "—";
   $("usd").textContent = "";
   refreshBalance();
+  renderAssets();
 }
 
 async function refreshBalance() {
@@ -51,10 +73,23 @@ async function refreshBalance() {
     const bal = await p.getBalance(wallet.address);
     const eth = Number(ethers.formatEther(bal));
     $("balance").textContent = fmt(eth) + " " + NETWORKS[net].symbol;
-    const id = NETWORKS[net].cg;
-    if (prices[id]) $("usd").textContent = "≈ $" + fmt(eth * prices[id].usd);
-  } catch (e) {
-    $("balance").textContent = "Помилка мережі";
+    $("usd").textContent = usdFor(eth, NETWORKS[net].cg);
+  } catch (e) { $("balance").textContent = "Помилка мережі"; }
+}
+
+async function renderAssets() {
+  const box = $("assets");
+  box.innerHTML = "";
+  for (const t of TOKENS[net]) {
+    const row = document.createElement("div");
+    row.className = "token-row";
+    row.textContent = t.sym + ": …";
+    box.appendChild(row);
+    try {
+      const raw = await tokContract(net, t).balanceOf(wallet.address);
+      const amount = Number(ethers.formatUnits(raw, t.dec));
+      row.textContent = t.sym + ": " + fmt(amount) + "  " + usdFor(amount, t.cg);
+    } catch (e) { row.textContent = t.sym + ": помилка"; }
   }
 }
 
@@ -126,10 +161,22 @@ $("btn-recv-back").onclick = () => show("main-screen");
 
 $("btn-send").onclick = async () => {
   $("to-addr").value = ""; $("amt").value = ""; $("send-status").textContent = "";
+  const sel = $("asset-sel");
+  sel.innerHTML = "";
+  const optNative = document.createElement("option");
+  optNative.value = "__native__";
+  optNative.textContent = NETWORKS[net].symbol;
+  sel.appendChild(optNative);
+  TOKENS[net].forEach(t => {
+    const o = document.createElement("option");
+    o.value = t.addr;
+    o.textContent = t.sym;
+    sel.appendChild(o);
+  });
   try {
-    const p = provider(net);
-    const fd = await p.getFeeData();
-    $("gas-info").textContent = "Газ: ≈ " + Number(ethers.formatUnits(fd.gasPrice, "gwei")).toFixed(2) + " gwei";
+    const fd = await provider(net).getFeeData();
+    $("gas-info").textContent = "Газ: ≈ " + Number(ethers.formatUnits(fd.gasPrice, "gwei")).toFixed(2) + " gwei" +
+      (sel.options.length > 1 ? "  (для токенів теж потрібна нативна монета на газ!)" : "");
   } catch (e) { $("gas-info").textContent = ""; }
   show("send-screen");
 };
@@ -138,19 +185,28 @@ $("btn-send-back").onclick = () => show("main-screen");
 $("btn-confirm").onclick = async () => {
   const to = $("to-addr").value.trim();
   const amt = $("amt").value.trim();
+  const sel = $("asset-sel");
+  const sym = sel.options[sel.selectedIndex].textContent;
   const st = $("send-status");
   if (!ethers.isAddress(to)) { st.textContent = "❌ Невірна адреса"; return; }
   if (!(parseFloat(amt) > 0)) { st.textContent = "❌ Невірна сума"; return; }
-  if (!confirm("Відправити " + amt + " " + NETWORKS[net].symbol + "\nна " + to + "?\nПереказ НЕСКАСОВНИЙ!")) return;
+  if (!confirm("Відправити " + amt + " " + sym + "\nна " + to + "?\nПереказ НЕСКАСОВНИЙ!")) return;
   try {
     st.textContent = "⏳ Надсилаємо...";
     const p = provider(net);
     const signer = wallet.connect(p);
-    const tx = await signer.sendTransaction({ to, value: ethers.parseEther(amt) });
+    let tx;
+    if (sel.value === "__native__") {
+      tx = await signer.sendTransaction({ to, value: ethers.parseEther(amt) });
+    } else {
+      const t = TOKENS[net].find(x => x.addr === sel.value);
+      tx = await tokContract(net, t).connect(signer).transfer(to, ethers.parseUnits(amt, t.dec));
+    }
     st.textContent = "⏳ У мережі: " + tx.hash;
     await tx.wait();
     st.textContent = "✅ Підтверджено! Hash: " + tx.hash;
     refreshBalance();
+    renderAssets();
   } catch (e) { st.textContent = "❌ " + (e.shortMessage || e.message); }
 };
 

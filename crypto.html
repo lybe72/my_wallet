@@ -50,6 +50,8 @@
         <p id="usd" class="usd"></p>
       </div>
 
+      <div id="assets"></div>
+
       <button id="btn-send" class="primary">Відправити</button>
       <button id="btn-receive" class="secondary">Отримати (QR)</button>
       <button id="btn-lock" class="danger">🔒 Заблокувати</button>
@@ -66,6 +68,7 @@
     <!-- Екран 6: відправити -->
     <section id="send-screen" class="hidden">
       <h2>Відправити</h2>
+      <select id="asset-sel"></select>
       <input type="text" id="to-addr" placeholder="Адреса отримувача" />
       <input type="text" id="amt" placeholder="Сума" inputmode="decimal" />
       <p id="gas-info" class="small"></p>
