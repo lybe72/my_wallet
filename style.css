@@ -1,0 +1,51 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #121212;
+  color: #eee;
+  min-height: 100vh;
+}
+
+.app { max-width: 480px; margin: 0 auto; padding: 20px 16px; }
+h1 { text-align: center; margin-bottom: 16px; }
+
+.balance-card {
+  background: #6d4aff;
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.balance { font-size: 2rem; font-weight: 700; margin: 4px 0 12px; }
+.totals { display: flex; justify-content: space-between; font-size: 0.9rem; opacity: 0.9; }
+
+.tx-form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.tx-form input, .tx-form select, .tx-form button {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: #1e1e1e;
+  color: #eee;
+  font-size: 1rem;
+}
+.tx-form button { background: #6d4aff; border: none; font-weight: 600; cursor: pointer; }
+
+#tx-list { list-style: none; }
+#tx-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e1e1e;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+#tx-list .income .amount { color: #4ade80; }
+#tx-list .expense .amount { color: #f87171; }
+#tx-list .meta { font-size: 0.85rem; opacity: 0.6; }
+#tx-list button { background: none; border: none; color: #888; cursor: pointer; font-size: 1rem; }

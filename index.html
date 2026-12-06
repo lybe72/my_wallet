@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>my_wallet</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <h1>💰 my_wallet</h1>
+
+    <section class="balance-card">
+      <p class="label">Баланс</p>
+      <p id="balance" class="balance">0 ₴</p>
+      <div class="totals">
+        <span>Дохід: <b id="total-income">0 ₴</b></span>
+        <span>Витрати: <b id="total-expense">0 ₴</b></span>
+      </div>
+    </section>
+
+    <form id="tx-form" class="tx-form">
+      <input type="text" id="desc" placeholder="Опис (напр. Кава)" required />
+      <input type="number" id="amount" placeholder="Сума" step="0.01" required />
+      <select id="type">
+        <option value="income">Дохід</option>
+        <option value="expense" selected>Витрата</option>
+      </select>
+      <input type="text" id="category" placeholder="Категорія (напр. Їжа)" />
+      <button type="submit">Додати</button>
+    </form>
+
+    <ul id="tx-list"></ul>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
