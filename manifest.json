@@ -1,9 +1,11 @@
 {
   "name": "my_wallet",
   "short_name": "my_wallet",
+  "description": "Простий гаманець для обліку доходів і витрат",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#121212",
   "theme_color": "#6d4aff",
   "icons": [
@@ -12,6 +14,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
