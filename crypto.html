@@ -4,169 +4,165 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>my_wallet — Crypto</title>
-  <meta name="theme-color" content="#6d4aff" />
+  <meta name="theme-color" content="#0b0e11" />
   <link rel="manifest" href="crypto-manifest.json" />
-  <link rel="stylesheet" href="crypto.css?v=6" />
+  <link rel="stylesheet" href="crypto.css?v=7" />
 </head>
 <body>
   <main class="app">
 
-    <!-- ЕКРАН: старт -->
+    <!-- СТАРТ -->
     <section id="setup-screen">
       <div class="hero">
         <div class="logo">🔐</div>
         <h1>Crypto Wallet</h1>
         <p class="sub">Твої ключі. Твої монети.</p>
       </div>
-      <button id="btn-create" class="btn primary big">＋ Створити гаманець</button>
+      <button id="btn-create" class="btn accent big">Створити гаманець</button>
       <button id="btn-import" class="btn ghost big">Імпортувати seed-фразу</button>
     </section>
 
-    <!-- ЕКРАН: seed -->
+    <!-- SEED -->
     <section id="seed-screen" class="hidden">
       <h2>Seed-фраза</h2>
-      <div class="banner warn">
-        ⚠️ Запиши 12 слів <b>НА ПАПЕРІ</b> і сховай.
-        Хто їх побачить — вкраде кошти. Відновлення неможливе!
-      </div>
+      <div class="banner warn">⚠️ Запиши 12 слів <b>НА ПАПЕРІ</b> і сховай. Хто їх побачить — вкраде кошти!</div>
       <div id="seed-words" class="seed-grid"></div>
-      <button id="btn-seed-ok" class="btn primary big">Я записав — продовжити</button>
+      <button id="btn-seed-ok" class="btn accent big">Я записав — продовжити</button>
     </section>
 
-    <!-- ЕКРАН: замок -->
+    <!-- ЗАМОК -->
     <section id="lock-screen" class="hidden">
       <div class="hero">
         <div class="logo">🔒</div>
         <h1>Заблоковано</h1>
       </div>
-      <input type="password" id="unlock-pass" placeholder="Пароль" autocomplete="off" />
-      <button id="btn-unlock" class="btn primary big">Розблокувати</button>
+      <input type="password" id="unlock-pass" placeholder="Пароль або PIN" autocomplete="off" />
+      <button id="btn-unlock" class="btn accent big">Розблокувати</button>
       <p id="lock-error" class="error center"></p>
     </section>
 
-    <!-- ЕКРАН: головний -->
-    <section id="main-screen" class="hidden">
+    <!-- ГОЛОВНА -->
+    <section id="home-screen" class="hidden">
       <header class="topbar">
         <div class="avatar" id="avatar"></div>
-        <div class="top-titles"><span class="app-name">my_wallet</span><span class="net-dot" id="net-name"></span></div>
-        <button id="btn-settings" class="icon-btn" title="Налаштування">⚙️</button>
+        <div class="search-like">🔍 Пошук <span class="soon">незабаром</span></div>
+        <button class="icon-btn" data-nav="settings">⚙️</button>
       </header>
 
-      <div class="balance-hero">
-        <p class="hint" id="cur-token">ETH</p>
-        <p id="balance" class="balance-xl">—</p>
-        <p id="usd" class="usd"></p>
+      <div class="total-card">
+        <p class="dim small">Загальний баланс</p>
+        <p id="total-usd" class="total">…</p>
+        <p id="assets-note" class="dim small"></p>
+        <button id="btn-deposit" class="btn accent slim">Поповнити</button>
       </div>
 
-      <div class="actions">
-        <button id="btn-receive" class="action"><span>📥</span>Отримати</button>
-        <button id="btn-send" class="action"><span>📤</span>Відправити</button>
-        <button id="btn-refresh" class="action"><span>🔄</span>Оновити</button>
+      <div class="quick-grid">
+        <button id="btn-receive" class="quick"><span>📥</span>Отримати</button>
+        <button id="btn-send" class="quick"><span>📤</span>Відправити</button>
+        <button id="btn-swap" class="quick"><span>🔁</span>Обмін</button>
+        <button id="btn-history" class="quick"><span>🧾</span>Історія</button>
+        <button id="btn-refresh" class="quick"><span>🔄</span>Оновити</button>
+        <button id="btn-copy-a" class="quick"><span>📋</span>Адреса</button>
+        <button id="btn-lock-fast" class="quick"><span>🔒</span>Замок</button>
+        <button class="quick" data-nav="settings"><span>⚙️</span>Більше</button>
       </div>
 
       <div class="card">
-        <p class="card-title">Активи</p>
+        <div class="row-head"><span class="card-title">Активи</span><span class="dim small" id="net-name"></span></div>
         <div class="net-tabs" id="net-tabs"></div>
         <div id="assets"></div>
-      </div>
-
-      <div class="card addr-card2">
-        <p class="card-title">Адреса</p>
-        <p id="addr" class="mono small"></p>
-        <button id="btn-copy" class="btn ghost mini">📋 Копіювати</button>
+        <div class="addr-row">
+          <span id="addr" class="mono tiny dim"></span>
+          <button id="btn-copy" class="btn ghost mini">Копіювати</button>
+        </div>
       </div>
 
       <nav class="bottom-nav">
-        <button class="nav-item active" id="nav-home">🏠 Головна</button>
-        <button class="nav-item" id="nav-settings">⚙️ Налаштування</button>
+        <button class="nav-item active" data-nav="home">🏠 Головна</button>
+        <button class="nav-item" data-nav="market">📈 Ринок</button>
+        <button class="nav-item" data-nav="settings">⚙️ Налаштування</button>
       </nav>
     </section>
 
-    <!-- ЕКРАН: налаштування -->
+    <!-- РИНОК -->
+    <section id="market-screen" class="hidden">
+      <h2 class="pad">📈 Ринок</h2>
+      <div class="card"><div id="market-list"></div></div>
+      <nav class="bottom-nav">
+        <button class="nav-item" data-nav="home">🏠 Головна</button>
+        <button class="nav-item active" data-nav="market">📈 Ринок</button>
+        <button class="nav-item" data-nav="settings">⚙️ Налаштування</button>
+      </nav>
+    </section>
+
+    <!-- НАЛАШТУВАННЯ -->
     <section id="settings-screen" class="hidden">
       <header class="topbar">
-        <button id="btn-set-back" class="icon-btn">←</button>
+        <button class="icon-btn" data-nav="home">←</button>
         <div class="top-titles"><span class="app-name">Налаштування</span></div>
         <span class="icon-btn" style="visibility:hidden">⚙️</span>
       </header>
 
       <p class="section-label">БЕЗПЕКА</p>
       <div class="card">
-        <div class="row">
-          <div><b>PIN-код на вхід</b><br><span class="dim" id="pin-state">вимкнено</span></div>
-          <button id="btn-pin" class="btn ghost mini">Змінити</button>
-        </div>
-        <div class="row">
-          <div><b>Автоблокування</b><br><span class="dim">через бездіяльність</span></div>
-          <select id="auto-lock">
-            <option value="0">Ніколи</option>
-            <option value="1">1 хв</option>
-            <option value="5" selected>5 хв</option>
-            <option value="15">15 хв</option>
-          </select>
-        </div>
-        <div class="row">
-          <div><b>Показати seed-фразу</b><br><span class="dim">лише з паролем</span></div>
-          <button id="btn-show-seed" class="btn ghost mini">Показати</button>
-        </div>
+        <div class="row"><div><b>PIN-код на вхід</b><br><span class="dim small" id="pin-state">вимкнено</span></div><button id="btn-pin" class="btn ghost mini">Змінити</button></div>
+        <div class="row"><div><b>Автоблокування</b><br><span class="dim small">бездіяльність</span></div>
+          <select id="auto-lock"><option value="0">Ніколи</option><option value="1">1 хв</option><option value="5" selected>5 хв</option><option value="15">15 хв</option></select></div>
+        <div class="row"><div><b>Показати seed-фразу</b><br><span class="dim small">лише з паролем</span></div><button id="btn-show-seed" class="btn ghost mini">Показати</button></div>
       </div>
 
       <p class="section-label">ДАНІ</p>
       <div class="card">
-        <div class="row">
-          <div><b>Експорт ключа (файл)</b><br><span class="dim">резервна копія keystore</span></div>
-          <button id="btn-export" class="btn ghost mini">Експорт</button>
-        </div>
-        <div class="row">
-          <div><b>Імпорт keystore</b><br><span class="dim">відновлення з файлу</span></div>
-          <button id="btn-import-ks" class="btn ghost mini">Імпорт</button>
-        </div>
+        <div class="row"><div><b>Експорт ключа</b><br><span class="dim small">резервний keystore-файл</span></div><button id="btn-export" class="btn ghost mini">Експорт</button></div>
+        <div class="row"><div><b>Імпорт keystore</b><br><span class="dim small">відновлення з файлу</span></div><button id="btn-import-ks" class="btn ghost mini">Імпорт</button></div>
       </div>
 
       <p class="section-label">ПРО ГАМАНЕЦЬ</p>
       <div class="card">
-        <div class="row"><span class="dim">Гаманець</span><b>my_wallet v1.0</b></div>
-        <div class="row"><span class="dim">Шифрування</span><b>AES-128 (WebCrypto)</b></div>
+        <div class="row"><span class="dim">Версія</span><b>my_wallet v2.0</b></div>
+        <div class="row"><span class="dim">Шифрування</span><b>AES (WebCrypto)</b></div>
         <div class="row"><span class="dim">Мережі</span><b>Ethereum · BNB · Manta</b></div>
       </div>
       <button id="btn-lock2" class="btn danger big">🔒 Заблокувати</button>
+
       <nav class="bottom-nav">
-        <button class="nav-item" id="nav-home2">🏠 Головна</button>
-        <button class="nav-item active" id="nav-settings2">⚙️ Налаштування</button>
+        <button class="nav-item" data-nav="home">🏠 Головна</button>
+        <button class="nav-item" data-nav="market">📈 Ринок</button>
+        <button class="nav-item active" data-nav="settings">⚙️ Налаштування</button>
       </nav>
     </section>
 
-    <!-- ЕКРАН: отримати -->
+    <!-- ОТРИМАТИ -->
     <section id="receive-screen" class="hidden">
-      <h2>📥 Отримати</h2>
-      <div class="card qr-card">
+      <h2 class="pad">📥 Отримати</h2>
+      <div class="card center">
         <div id="qr"></div>
-        <p id="recv-addr" class="mono small center"></p>
-        <button id="btn-copy2" class="btn ghost mini">📋 Копіювати адресу</button>
+        <p id="recv-addr" class="mono small"></p>
+        <button id="btn-copy2" class="btn ghost mini">Копіювати адресу</button>
       </div>
-      <button id="btn-recv-back" class="btn ghost big">← Назад</button>
+      <button class="btn ghost big" data-nav="home">← Назад</button>
     </section>
 
-    <!-- ЕКРАН: відправити -->
+    <!-- ВІДПРАВИТИ -->
     <section id="send-screen" class="hidden">
-      <h2>📤 Відправити</h2>
+      <h2 class="pad">📤 Відправити</h2>
       <div class="card">
         <select id="asset-sel"></select>
         <input type="text" id="to-addr" placeholder="Адреса отримувача (0x...)" />
         <input type="text" id="amt" placeholder="Сума" inputmode="decimal" />
         <p id="gas-info" class="dim small"></p>
-        <button id="btn-confirm" class="btn primary big">Підтвердити переказ</button>
+        <button id="btn-confirm" class="btn accent big">Підтвердити переказ</button>
         <p id="send-status" class="small"></p>
       </div>
-      <button id="btn-send-back" class="btn ghost big">← Назад</button>
+      <button class="btn ghost big" data-nav="home">← Назад</button>
     </section>
 
-    <!-- МОДАЛКА: PIN -->
+    <!-- PIN MODAL -->
     <div id="pin-modal" class="modal hidden">
       <div class="sheet">
         <h3 id="pin-title">Створи PIN-код (4–8 цифр)</h3>
         <input type="password" id="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" />
-        <button id="btn-pin-save" class="btn primary big">Зберегти</button>
+        <button id="btn-pin-save" class="btn accent big">Далі</button>
         <button id="btn-pin-cancel" class="btn ghost big">Скасувати</button>
       </div>
     </div>
@@ -174,6 +170,9 @@
   </main>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="crypto.js?v=6"></script>
+  <script src="crypto.js?v=7"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  </script>
 </body>
 </html>
